@@ -301,16 +301,28 @@ app.get('/api/machines', async (req, res, next) => {
 
 app.get('/api/machines/:id', async (req, res, next) => {
   try {
+    const now = new Date();
+    const requestedMonth = Number(req.query.month);
+    const requestedYear = Number(req.query.year);
+    const month =
+      Number.isInteger(requestedMonth) && requestedMonth >= 1 && requestedMonth <= 12
+        ? requestedMonth
+        : now.getUTCMonth() + 1;
+    const year =
+      Number.isInteger(requestedYear) && requestedYear >= 2000 && requestedYear <= 2100
+        ? requestedYear
+        : now.getUTCFullYear();
     res.json(
       await prisma.maintenanceRecord.findMany({
         where: {
           machineId: req.params.id,
           ...maintenanceTypeFilter,
+          sourceMonth: month,
+          sourceYear: year,
         },
         orderBy: { scheduledDate: 'asc' },
       }),
     );
-    console.log('hi');
   } catch (e) {
     next(e);
   }

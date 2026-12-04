@@ -699,6 +699,9 @@ function MachineDetails() {
   const { id } = useParams();
   const [machine, setMachine] = useState<Machine | null>(null);
   const [activities, setActivities] = useState<Activity[]>([]);
+  const now = new Date();
+  const [month, setMonth] = useState(now.getUTCMonth() + 1);
+  const [year, setYear] = useState(now.getUTCFullYear());
   const [additionalMaintenance, setAdditionalMaintenance] = useState<
     AdditionalMaintenance[]
   >([]);
@@ -716,14 +719,28 @@ function MachineDetails() {
   useEffect(() => {
     if (!id) return;
 
-    Promise.all([api.get('/machines'), api.get(`/machines/${id}`)])
-      .then(([machines, records]) => {
+    api
+      .get('/machines')
+      .then((response) => {
         setMachine(
-          machines.data.find((item: Machine) => item.id === id) ?? null,
+          response.data.find((item: Machine) => item.id === id) ?? null,
         );
-        setActivities(records.data);
       })
       .catch(console.error);
+
+  }, [id]);
+
+  useEffect(() => {
+    if (!id) return;
+
+    api
+      .get(`/machines/${id}`, { params: { month, year } })
+      .then((response) => setActivities(response.data))
+      .catch(console.error);
+  }, [id, month, year]);
+
+  useEffect(() => {
+    if (!id) return;
 
     api
       .get(`/machines/${id}/additional-maintenance`)
@@ -732,6 +749,12 @@ function MachineDetails() {
         setMessage('Additional maintenance could not be loaded.');
       });
   }, [id]);
+
+  const changeMonth = (offset: number) => {
+    const next = new Date(Date.UTC(year, month - 1 + offset, 1));
+    setMonth(next.getUTCMonth() + 1);
+    setYear(next.getUTCFullYear());
+  };
 
   const save = async (item: Activity, form: FormData) => {
     setSaving(item.id);
@@ -849,9 +872,24 @@ function MachineDetails() {
             {machine?.serialNumber ?? 'No serial number'}
           </p>
         </div>
-        <Link className="button" to="/machines">
-          Back to machines
-        </Link>
+        <div className="month-picker" aria-label="Machine maintenance month">
+          <button type="button" onClick={() => changeMonth(-1)} aria-label="Previous month">
+            ‹
+          </button>
+          <strong>
+            {new Intl.DateTimeFormat(undefined, {
+              month: 'long',
+              year: 'numeric',
+              timeZone: 'UTC',
+            }).format(new Date(Date.UTC(year, month - 1, 1)))}
+          </strong>
+          <button type="button" onClick={() => changeMonth(1)} aria-label="Next month">
+            ›
+          </button>
+          <Link className="button" to="/machines">
+            Back to machines
+          </Link>
+        </div>
       </div>
       {message && <p className="message">{message}</p>}
       <section className="panel">
