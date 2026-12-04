@@ -60,12 +60,16 @@ function MaintenancePie({
         aria-label={`${title}: ${total} maintenance records`}
       />
       <div className="chart-legend">
-        {types.map((type, index) => (
-          <span key={type}>
-            <i style={{ background: colors[index] }} />
-            {type} <b>{counts[type] ?? 0}</b>
-          </span>
-        ))}
+        {types.map((type, index) => {
+          const count = counts[type] ?? 0;
+          const percentage = total ? (count / total) * 100 : 0;
+          return (
+            <span key={type}>
+              <i style={{ background: colors[index] }} />
+              {type} <b>{count} ({percentage.toFixed(1)}%)</b>
+            </span>
+          );
+        })}
       </div>
       <strong className="chart-total">{total} records</strong>
     </div>
@@ -300,7 +304,7 @@ function Dashboard() {
         ['Scheduled', summary.scheduled, 'blue'],
         ['Completed', summary.done, 'green'],
         ['Overdue', summary.overdue, 'yellow'],
-        ['not Done', summary.notDone, 'red'],
+        ['Not Done', summary.notDone, 'red'],
       ]
     : [];
   
