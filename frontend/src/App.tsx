@@ -304,12 +304,26 @@ function Dashboard() {
       ]
     : [];
   
+  const hourinDate = new Date().getHours()
+  let phraseinDate
+  if (4<=hourinDate && hourinDate<=12) {
+    phraseinDate="Morning"
+  }
+  else if(12<hourinDate && hourinDate <=16){
+    phraseinDate="Afternoon"
+  }
+  else if(12<hourinDate && hourinDate >=4){
+    phraseinDate="Evening"
+  }
+  else {
+    phraseinDate="Night"
+  }
   return (
     <>
       <div className="page-heading">
         <div>
           <p className="eyebrow">Operations overview</p>
-          <h1>Good morning</h1>
+          <h1>Good {phraseinDate}</h1>
           <p className="muted">Keep every machine ready for production.</p>
         </div>
       </div>
