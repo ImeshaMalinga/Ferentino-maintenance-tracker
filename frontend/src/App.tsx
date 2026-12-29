@@ -689,7 +689,6 @@ function Calendar() {
                           {item.machine?.machineName ?? 'Unknown machine'}
                         </strong>
                         <small>
-                          {item.machine?.machineCode ?? 'No machine code'} ·{' '}
                           {CALENDAR_STATUS_LABELS[status]}
                         </small>
                         {item.completionDate && (
