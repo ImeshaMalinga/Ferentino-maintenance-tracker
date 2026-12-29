@@ -334,7 +334,7 @@ function Dashboard() {
       <section className="cards">
         {cards.map(([label, value, tone]) => (
           <div className={`stat ${tone}`} key={label}>
-            <span style={{fontSize:20, fontWeight:'bolder'}}>{label}</span>
+            <span>{label}</span>
             <strong>{value}</strong>
           </div>
         ))}
@@ -342,7 +342,7 @@ function Dashboard() {
       <section className="panel">
         <div className="panel-title">
           <div>
-            <p className="eyebrow" style={{fontSize:20, fontWeight:'bolder'}}>Maintenance status</p>
+            <p className="eyebrow">Maintenance status</p>
           </div>
         </div>
         {summary ? (
@@ -387,7 +387,7 @@ function Dashboard() {
           </button>
         </div>
       </section>
-      <div className="month-picker dashboard-month-picker" aria-label="Dashboard month" style={{marginTop:20}}>
+      <div className="month-picker dashboard-month-picker" aria-label="Dashboard month">
         <button type="button" onClick={() => changeMonth(-1)} aria-label="Previous month">
           ‹
         </button>
@@ -498,6 +498,8 @@ const CALENDAR_STATUS_LABELS: Record<string, string> = {
   plan: 'Planned',
 };
 
+const CALENDAR_WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+
 function calendarStatusClass(item: Activity) {
   if (item.maintenanceStatus === 'ACTUAL') return 'actual';
   const currentMonth = new Date();
@@ -547,6 +549,7 @@ function Calendar() {
   });
 
   const total = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const firstWeekday = new Date(Date.UTC(year, month - 1, 1)).getUTCDay();
   const selectedItems = selectedDay ? days.get(selectedDay) ?? [] : [];
 
   return (
@@ -585,7 +588,15 @@ function Calendar() {
           </button>
         </div>
       </div>
+      <div className="calendar-head" aria-hidden="true">
+        {CALENDAR_WEEKDAYS.map((weekday) => (
+          <span key={weekday}>{weekday}</span>
+        ))}
+      </div>
       <div className="calendar">
+        {Array.from({ length: firstWeekday }, (_, i) => (
+          <span className="day-blank" key={`blank-${i}`} aria-hidden="true" />
+        ))}
         {Array.from({ length: total }, (_, i) => {
           const key = `${year}-${String(month).padStart(2, '0')}-${String(
             i + 1,
@@ -610,6 +621,24 @@ function Calendar() {
             </button>
           );
         })}
+      </div>
+      <div className="calendar-legend">
+        <span>
+          <i className="plan" />
+          Planned
+        </span>
+        <span>
+          <i className="actual" />
+          Completed
+        </span>
+        <span>
+          <i className="overdue" />
+          Overdue
+        </span>
+        <span>
+          <i className="not-done" />
+          Not done
+        </span>
       </div>
       {selectedDay && (
         <div
@@ -1176,7 +1205,6 @@ function MachineDetails() {
                       placeholder={`Describe ${title} additional maintenance`}
                       aria-label={`${title} additional maintenance description`}
                       maxLength={1000}
-                      style={{ height: '50px',borderRadius: '10px', padding: '10px', fontSize: '14px',border: '3px solid #ccc',outline: 'none'}}
                       required
                     />
                     <button className="button" type="submit">
