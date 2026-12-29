@@ -316,7 +316,7 @@ function Dashboard() {
   else if(12<hourinDate && hourinDate <=16){
     phraseinDate="Afternoon"
   }
-  else if(12<hourinDate && hourinDate >=4){
+  else if(16<hourinDate && hourinDate <=24){
     phraseinDate="Evening"
   }
   else {
