@@ -443,6 +443,18 @@ footer {
   border: 1px solid #e5eaf0;
   border-radius: 8px;
   padding: 9px;
+  display: block;
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.day:hover,
+.day:focus-visible {
+  border-color: #9dc9e9;
+  box-shadow: 0 4px 14px #10243a14;
+  outline: none;
 }
 .day b {
   font-size: 13px;
@@ -472,6 +484,57 @@ footer {
   display: block;
   color: #718096;
   margin-top: 5px;
+}
+.day-modal {
+  width: min(620px, 100%);
+  max-height: 85vh;
+  overflow-y: auto;
+}
+.day-maintenance-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.day-maintenance-list li {
+  display: flex;
+  align-items: start;
+  gap: 12px;
+  border: 1px solid #e5eaf0;
+  border-radius: 8px;
+  padding: 11px 13px;
+}
+.day-maintenance-list li strong {
+  display: block;
+  color: #14263b;
+}
+.day-maintenance-list li small {
+  display: block;
+  color: #718096;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.maintenance-badge {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 4px;
+  padding: 4px 7px;
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.maintenance-badge.actual {
+  background: #dcfce7;
+  color: #25a244;
+}
+.maintenance-badge.overdue {
+  background: #fef3c7;
+  color: #f1c40f;
+}
+.maintenance-badge.not-done {
+  background: #ffedd5;
+  color: #e65618;
 }
 .upload-panel {
   max-width: 760px;

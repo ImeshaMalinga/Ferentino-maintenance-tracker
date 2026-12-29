@@ -491,10 +491,47 @@ function MachineCard({ machine }: { machine: Machine }) {
   );
 }
 
+const CALENDAR_STATUS_LABELS: Record<string, string> = {
+  actual: 'Completed',
+  'not-done': 'Not done',
+  overdue: 'Overdue',
+  plan: 'Planned',
+};
+
+function calendarStatusClass(item: Activity) {
+  if (item.maintenanceStatus === 'ACTUAL') return 'actual';
+  const currentMonth = new Date();
+  const recordMonth = new Date(item.scheduledDate);
+  const recordMonthKey =
+    recordMonth.getUTCFullYear() * 12 + recordMonth.getUTCMonth();
+  const currentMonthKey =
+    currentMonth.getUTCFullYear() * 12 + currentMonth.getUTCMonth();
+  if (recordMonthKey < currentMonthKey) return 'not-done';
+  const today = new Date(
+    Date.UTC(
+      currentMonth.getUTCFullYear(),
+      currentMonth.getUTCMonth(),
+      currentMonth.getUTCDate(),
+    ),
+  );
+  if (new Date(item.scheduledDate) < today) return 'overdue';
+  return 'plan';
+}
+
+const longDate = (value: string) =>
+  new Intl.DateTimeFormat(undefined, {
+    weekday: 'long',
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(value));
+
 function Calendar() {
   const [activities, setActivities] = useState<Activity[]>([]);
   const [month, setMonth] = useState(11);
   const [year, setYear] = useState(2026);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   useEffect(() => {
     api
@@ -510,6 +547,7 @@ function Calendar() {
   });
 
   const total = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  const selectedItems = selectedDay ? days.get(selectedDay) ?? [] : [];
 
   return (
     <>
@@ -555,42 +593,102 @@ function Calendar() {
           const items = days.get(key) ?? [];
 
           return (
-            <div
+            <button
+              type="button"
               className={`day ${items.length ? 'has-items' : ''}`}
               key={key}
+              onClick={() => setSelectedDay(key)}
+              aria-label={`${longDate(key)}: ${items.length} maintenance records`}
             >
               <b>{i + 1}</b>
-              {items.slice(0, 50).map((item) => (
-                <span
-                  className={(() => {
-                    if (item.maintenanceStatus === 'ACTUAL') return 'actual';
-                    const currentMonth = new Date();
-                    const recordMonth = new Date(item.scheduledDate);
-                    const recordMonthKey =
-                      recordMonth.getUTCFullYear() * 12 + recordMonth.getUTCMonth();
-                    const currentMonthKey =
-                      currentMonth.getUTCFullYear() * 12 + currentMonth.getUTCMonth();
-                    if (recordMonthKey < currentMonthKey) return 'not-done';
-                    const today = new Date(
-                      Date.UTC(
-                        currentMonth.getUTCFullYear(),
-                        currentMonth.getUTCMonth(),
-                        currentMonth.getUTCDate(),
-                      ),
-                    );
-                    if (new Date(item.scheduledDate) < today) return 'overdue';
-                    return 'plan';
-                  })()}
-                  key={item.id}
-                >
+              {items.slice(0, 3).map((item) => (
+                <span className={calendarStatusClass(item)} key={item.id}>
                   {item.maintenanceType}
                 </span>
               ))}
-              {items.length > 50 && <small>+{items.length - 50} more</small>}
-            </div>
+              {items.length > 3 && <small>+{items.length - 3} more</small>}
+            </button>
           );
         })}
       </div>
+      {selectedDay && (
+        <div
+          className="modal-backdrop"
+          role="presentation"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSelectedDay(null);
+          }}
+        >
+          <div
+            className="modal day-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Maintenance on ${longDate(selectedDay)}`}
+          >
+            <div className="modal-header">
+              <div>
+                <p className="eyebrow">Scheduled maintenance</p>
+                <h2>{longDate(selectedDay)}</h2>
+                <p className="muted">
+                  {selectedItems.length
+                    ? `${selectedItems.length} maintenance ${
+                        selectedItems.length === 1 ? 'record' : 'records'
+                      }`
+                    : 'No maintenance scheduled'}
+                </p>
+              </div>
+              <button
+                className="close-button"
+                type="button"
+                onClick={() => setSelectedDay(null)}
+                aria-label="Close"
+              >
+                ×
+              </button>
+            </div>
+            {selectedItems.length ? (
+              <ul className="day-maintenance-list">
+                {selectedItems.map((item) => {
+                  const status = calendarStatusClass(item);
+                  return (
+                    <li key={item.id}>
+                      <span className={`maintenance-badge ${status}`}>
+                        {item.maintenanceType}
+                      </span>
+                      <div>
+                        <strong>
+                          {item.machine?.machineName ?? 'Unknown machine'}
+                        </strong>
+                        <small>
+                          {item.machine?.machineCode ?? 'No machine code'} ·{' '}
+                          {CALENDAR_STATUS_LABELS[status]}
+                        </small>
+                        {item.completionDate && (
+                          <small>
+                            Completed: {date(item.completionDate)}
+                            {item.completedBy ? ` · ${item.completedBy}` : ''}
+                          </small>
+                        )}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="empty">No maintenance scheduled for this day.</p>
+            )}
+            <div className="modal-actions">
+              <button
+                className="button secondary"
+                type="button"
+                onClick={() => setSelectedDay(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 }
