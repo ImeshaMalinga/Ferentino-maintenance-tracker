@@ -531,8 +531,9 @@ const longDate = (value: string) =>
 
 function Calendar() {
   const [activities, setActivities] = useState<Activity[]>([]);
-  const [month, setMonth] = useState(11);
-  const [year, setYear] = useState(2026);
+  const now = new Date();
+  const [month, setMonth] = useState(now.getUTCMonth() + 1);
+  const [year, setYear] = useState(now.getUTCFullYear());
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   useEffect(() => {
